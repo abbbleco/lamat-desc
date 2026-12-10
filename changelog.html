@@ -483,7 +483,387 @@
         <div class="timeline-row">
           <div class="version-meta">
             <span class="version-badge">Latest</span>
-            <span class="version-number">v5.12.19</span>
+            <span class="version-number">v5.11.27</span>
+            <span class="version-date">Nov 27, 2026</span>
+          </div>
+          <div class="version-content">
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Deep linking is now explained properly
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>How links work:</strong> the operator guide now explains how a shared web link opens the app, instead of listing association files this project does not use.
+                </li>
+                <li>
+                  <strong>Set your own scheme:</strong> it shows every place to put your scheme and host — the app's link settings, the link parser, the Android manifest, the iOS entitlements and the backend controller — so shared links land inside the app.
+                </li>
+                <li>
+                  <strong>Better troubleshooting:</strong> the "links do not open the app" entry now checks those same settings instead of the old <code>.well-known</code> files.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Facebook sign-in setup is now spelled out
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Your own app:</strong> the guide lists the Android App ID, login scheme and Client Token values to replace, plus the App ID and secret the backend needs.
+                </li>
+                <li>
+                  <strong>How it works:</strong> it explains how your Facebook login is checked on the server before you are signed in.
+                </li>
+                <li>
+                  <strong>Correct settings:</strong> the settings table no longer asks for an app secret inside the app — that value stays on the server.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Google sign-in setup is now spelled out
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Your own credentials:</strong> the guide shows which Google Cloud client ID and secret go in the backend settings, and why only the ID is shared with the app.
+                </li>
+                <li>
+                  <strong>How it works:</strong> it walks through the Google account picker, the token check on the server, and the user being signed in.
+                </li>
+                <li>
+                  <strong>Correct settings:</strong> the settings table now lists only the two values the app actually receives.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Apple sign-in setup is now spelled out
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Apple credentials:</strong> the guide lists the team, bundle and service IDs, the key and the return URLs that must be configured for your own Apple account.
+                </li>
+                <li>
+                  <strong>How it works:</strong> it covers iOS, Android and web, including the one-time nonce and the server-side check of Apple's token.
+                </li>
+                <li>
+                  <strong>Correct settings:</strong> the settings table now shows only the values the app receives — the private key stays on the server.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Apple sign-in settings use the new client ID name
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Name updated:</strong> the guide now uses "client ID" for the Apple Services ID value, matching what the app and backend actually exchange.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-row">
+          <div class="version-meta">
+            <span class="version-badge">Previous</span>
+            <span class="version-number">v5.11.26</span>
+            <span class="version-date">Nov 26, 2026</span>
+          </div>
+          <div class="version-content">
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Links in chat messages show a preview
+                <span class="tag feature">feature</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Link preview:</strong> when someone sends a web address in a chat message, a small card now appears under the text with the site's title and description.
+                </li>
+                <li>
+                  <strong>Tap to open:</strong> tapping the card opens the link in your browser, just like tapping the underlined link in the message.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Blind date rounds now show a clear "time's up" screen
+                <span class="tag feature">feature</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Round ended:</strong> when a blind date round finishes,
+                  you now see a "Round Expired" screen instead of being sent
+                  back to matching without an explanation.
+                </li>
+                <li>
+                  <strong>Easy exit:</strong> the screen names your event and
+                  offers a "Back to Events" button that returns you to the
+                  blind date list.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Debug logging removed from the app
+                <span class="tag refactor">refactor</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Debug prints:</strong> 775 debugPrint(...) calls were removed from 95 Dart files. The app no longer writes routine debug messages to the console.
+                </li>
+                <li>
+                  <strong>Safe cleanup:</strong> a reusable script removes only real calls, leaving comments, strings and callback bodies untouched.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Today's updates gathered in one place
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>One entry per day:</strong> all of today's changes
+                  now sit together under v5.11.26 instead of being spread
+                  across several rows.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Project maps refreshed
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Up to date:</strong> the mobile app and backend file maps were regenerated after the artwork cleanup.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                More unused mobile app artwork removed
+                <span class="tag refactor">refactor</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Cleanup:</strong> 12 unused files were removed from the mobile app's logo and icon folders.
+                </li>
+                <li>
+                  <strong>Kept:</strong> every logo and icon the app still displays, including the launcher icon and reaction images.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Unused images removed from the mobile app
+                <span class="tag refactor">refactor</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Cleanup:</strong> 81 old artwork files that were no longer used by the mobile app were removed.
+                </li>
+                <li>
+                  <strong>Kept:</strong> the 5 images the app still uses — the ID verification images, match heart, loading animation and background.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Admin panel icons now credited too
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Icons:</strong> the dashboard also uses Nucleo Icons (bundled with Soft UI Dashboard) and Font Awesome Free in the sidebar and navigation.
+                </li>
+                <li>
+                  <strong>Font:</strong> the admin panel uses Open Sans, now listed alongside Outfit and Roboto in the credits.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Credits for the artwork, icons and fonts we use
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Artwork:</strong> thanks to Freepik, Flaticon and SVGRepo for the images and illustrations in the web app.
+                </li>
+                <li>
+                  <strong>Icons and fonts:</strong> Heroicons on the web and Iconsax, Unicons and Font Awesome in the mobile app, with Outfit and Roboto as our typefaces.
+                </li>
+                <li>
+                  <strong>Where:</strong> the credits are now listed in both the backend and mobile app README files.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Theme packs use their own file names
+                <span class="tag fix">fix</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Theme packs:</strong> preset zips named like aura_theme.zip no longer leak the _theme suffix into the theme key — aura installs as aura.
+                </li>
+                <li>
+                  <strong>Downloads:</strong> the server is told to expect <theme>_theme.zip, and the License page explains that theme packs install separately from core updates.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Choose which software update to install
+                <span class="tag feature">feature</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Check first:</strong> checking now shows a dropdown of every update newer than the installed version; nothing is downloaded until you pick one.
+                </li>
+                <li>
+                  <strong>Install:</strong> the chosen build is downloaded by version and only installed if its version matches, so intermediate releases can be skipped.
+                </li>
+                <li>
+                  <strong>Docs:</strong> LICENSE_RESPONSES.md now shows the JSON update list and the per-version download.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Telegram support link for verified licenses
+                <span class="tag feature">feature</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Support:</strong> verified installations now also see a Telegram support button next to the documentation link on Admin → License.
+                </li>
+                <li>
+                  <strong>Gated:</strong> shown only when the license is activated; unverified installations keep the documentation link only.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                The manual now explains license verification and the premium
+                add-ons
+                <span class="tag docs">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>What is sent:</strong> purchase codes and the domain go to our own license server, never straight to Envato.
+                </li>
+                <li>
+                  <strong>Not configured:</strong> with no server URL set, no code can be activated; the exact error and fail-open behavior are documented.
+                </li>
+                <li>
+                  <strong>Benefits:</strong> the four verified-license benefits and the two included premium add-ons are listed in the manual.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                License server response contract, written down for the operator
+                <span class="tag feature">docs</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Requests:</strong> purchase code, domain and license type plus is_update / is_demo_data / is_presets flags.
+                </li>
+                <li>
+                  <strong>Responses:</strong> either a binary file or JSON with a status/message; examples cover updates, demo data and theme packs.
+                </li>
+                <li>
+                  <strong>Checklist:</strong> a short setup checklist for whoever configures the license server.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Licensed extras are real: 1-click updates, demo data and premium
+                themes
+                <span class="tag feature">feature</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Updates:</strong> 1-click update check and install from the license server, with backups and safe extraction.
+                </li>
+                <li>
+                  <strong>Demo data:</strong> import a database dump from the license server with an explicit overwrite checkbox.
+                </li>
+                <li>
+                  <strong>Themes:</strong> premium theme packs install from zips and appear on the Themes page; DB versioning tracks what was applied.
+                </li>
+              </ul>
+            </div>
+            <div class="entry-card">
+              <div class="grid-bg"></div>
+              <div class="glow-accent g1"></div>
+              <div class="entry-title">
+                Studio uploads: the stored extension now comes from the file,
+                not its name
+                <span class="tag fix">fix</span>
+              </div>
+              <ul class="detail-list">
+                <li>
+                  <strong>Extension:</strong> the stored file extension now comes from the server-side sniffed type, not the uploaded filename, so a .php-named image cannot be stored as PHP.
+                </li>
+                <li>
+                  <strong>Rejected files:</strong> a missing import of UnsafeFileException is fixed, so invalid uploads return a clean error instead of a fatal error.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-row">
+          <div class="version-meta">
+            <span class="version-number">v5.11.22</span>
             <span class="version-date">Nov 22, 2026</span>
           </div>
           <div class="version-content">
@@ -505,10 +885,10 @@
                   <strong>Reels card:</strong> rounded-screen glyph + "Reels" +
                   close, two 9:16 previews per page across three scroll-snap
                   pages of the six newest reels, the three-dot indicator over
-                  the first tile's top-right corner as designed, and a
-                  "Go to Reels &rsaquo;" footer. Previews are muted looping
-                  videos with <code>preload="none"</code> that only play while
-                  half on screen.
+                  the first tile's top-right corner as designed, and a "Go to
+                  Reels &rsaquo;" footer. Previews are muted looping videos with
+                  <code>preload="none"</code> that only play while half on
+                  screen.
                 </li>
                 <li>
                   <strong>Stories card:</strong> book glyph + "Stories" + menu +
@@ -535,7 +915,7 @@
         </div>
         <div class="timeline-row">
           <div class="version-meta">
-            <span class="version-number">v5.12.18</span>
+            <span class="version-number">v5.11.22</span>
             <span class="version-date">Nov 22, 2026</span>
           </div>
           <div class="version-content">
@@ -558,9 +938,9 @@
                 </li>
                 <li>
                   <strong>82 new services (7,256 lines)</strong> under
-                  <code>App\Services\Controllers\{Api|Web|Root}</code>, one
-                  per controller and named after it, so the mapping needs no
-                  lookup table. <code>Api</code> 63, <code>Web</code> 15,
+                  <code>App\Services\Controllers\{Api|Web|Root}</code>, one per
+                  controller and named after it, so the mapping needs no lookup
+                  table. <code>Api</code> 63, <code>Web</code> 15,
                   <code>Root</code> 4.
                 </li>
                 <li>
@@ -603,7 +983,7 @@
         </div>
         <div class="timeline-row">
           <div class="version-meta">
-            <span class="version-number">v5.12.17</span>
+            <span class="version-number">v5.11.17</span>
             <span class="version-date">Nov 17, 2026</span>
           </div>
           <div class="version-content">
@@ -633,7 +1013,7 @@
         </div>
         <div class="timeline-row">
           <div class="version-meta">
-            <span class="version-number">v5.12.16</span>
+            <span class="version-number">v5.11.16</span>
             <span class="version-date">Nov 16, 2026</span>
           </div>
           <div class="version-content">
@@ -6405,7 +6785,7 @@
               <div class="grid-bg"></div>
               <div class="glow-accent g1"></div>
               <div class="entry-title">
-                Bumble and Default pages get a mobile menu too
+                Landing 2 and Default pages get a mobile menu too
                 <span class="tag improvement">improvement</span>
               </div>
               <ul class="detail-list">
@@ -6414,8 +6794,8 @@
                     >The last two landing pages now tuck their top-bar links
                     into a slide-in menu on phones.</strong
                   >
-                  Bumble shows a round white button in the corner that opens a
-                  white panel with the page links; the Default page shows a
+                  Landing 2 shows a round white button in the corner that opens
+                  a white panel with the page links; the Default page shows a
                   small menu icon that opens a dark panel. Until now, smaller
                   screens simply lost those links on both pages.
                 </li>
@@ -6538,13 +6918,13 @@
               <div class="grid-bg"></div>
               <div class="glow-accent g1"></div>
               <div class="entry-title">
-                Kiss menu gets a drawer on phones
+                Landing 3 menu gets a drawer on phones
                 <span class="tag improvement">improvement</span>
               </div>
               <ul class="detail-list">
                 <li>
                   <strong
-                    >On phones the Kiss theme now fills the screen:</strong
+                    >On phones the Landing 3 theme now fills the screen:</strong
                   >
                   the photo cards sit pinned to the top centre of a full-height
                   hero, and the menu links (Home, About, Careers, Press) moved
@@ -6559,12 +6939,14 @@
               <div class="grid-bg"></div>
               <div class="glow-accent g1"></div>
               <div class="entry-title">
-                Kiss theme works on phones
+                Landing 3 theme works on phones
                 <span class="tag improvement">improvement</span>
               </div>
               <ul class="detail-list">
                 <li>
-                  <strong>The Kiss homepage theme now opens on phones</strong>
+                  <strong
+                    >The Landing 3 homepage theme now opens on phones</strong
+                  >
                   instead of redirecting mobile visitors away. Its hero cards,
                   big headlines, and download buttons all scale to fit small
                   screens; large screens look exactly as before.

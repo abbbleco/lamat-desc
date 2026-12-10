@@ -572,6 +572,7 @@
 
           <div class="section-title">Installation</div>
           <a href="#wizard">Installation Wizard</a>
+          <a href="#license-verification">License Verification &amp; Add-ons</a>
 
           <div class="section-title">Flutter App</div>
           <a href="#flutter-local-dev">Local Flutter Development</a>
@@ -628,7 +629,7 @@
         <p>
           <strong>Lamat</strong> is a modern dating application built with
           <strong>Flutter</strong> (cross-platform Android, iOS, Web) and a
-          <strong>Laravel 11</strong> PHP backend. It includes a powerful REST
+          <strong>Laravel 12</strong> PHP backend. It includes a powerful REST
           API backend with 150+ endpoints, an admin dashboard, real-time
           messaging, voice and video calls, and a complete monetization system.
           Designed to launch all in one social dating solution.
@@ -915,15 +916,15 @@
           </tr>
           <tr>
             <td>XAMPP / Laragon</td>
-            <td>PHP 8.3, MariaDB 10.11</td>
+            <td>PHP 8.2+, MariaDB 10.11</td>
           </tr>
           <tr>
             <td>Flutter</td>
-            <td>3.27+ (stable channel)</td>
+            <td>3.47.2+ (stable channel)</td>
           </tr>
           <tr>
             <td>Dart SDK</td>
-            <td>^3.6.1</td>
+            <td>3.13.2+</td>
           </tr>
           <tr>
             <td>Composer</td>
@@ -1497,6 +1498,7 @@ chmod -R 775 storage bootstrap/cache
           backend files. It runs in 4 steps and is locked after completion .
         </p>
         <h3>Step 1 — Requirements</h3>
+        <img src="assets/img/step1.png" width="100%" />
         <div class="step-box">
           <p>
             The wizard checks PHP version, required extensions, file permissions
@@ -1505,6 +1507,8 @@ chmod -R 775 storage bootstrap/cache
           </p>
         </div>
         <h3>Step 2 — Database Setup</h3>
+        <img src="assets/img/step2.png" width="100%" />
+        <img src="assets/img/step3.png" width="100%" />
         <div class="step-box">
           <p>
             Enter your database credentials and click
@@ -1517,6 +1521,7 @@ chmod -R 775 storage bootstrap/cache
           </p>
         </div>
         <h3>Step 3 — Admin Account</h3>
+        <img src="assets/img/step4.png" width="100%" />
         <div class="step-box">
           <p>Create the super admin account:</p>
           <ul>
@@ -1528,6 +1533,7 @@ chmod -R 775 storage bootstrap/cache
           </ul>
         </div>
         <h3>Step 4 — Complete</h3>
+        <img src="assets/img/step5.png" width="100%" />
         <div class="step-box">
           <p>The wizard locks itself so it can't be re-run.</p>
           <p><strong>Post-install:</strong></p>
@@ -1536,6 +1542,204 @@ chmod -R 775 storage bootstrap/cache
             <li>Verify the Flutter app can reach the API</li>
             <li>Set <code>APP_DEBUG=false</code> in .env</li>
           </ul>
+        </div>
+
+        <h2 id="license-verification">
+          License Verification &amp; Premium Add-ons
+        </h2>
+        <p>
+          Activation is an <strong>admin-panel step</strong>, not an installer
+          step. After the wizard finishes, sign in as the super admin and open
+          <strong>Admin → License</strong> to enter or re-check a purchase code.
+        </p>
+
+        <h3>What is sent to the license server</h3>
+        <p>
+          A purchase code — is verified by <strong>our license server</strong>.
+          The backend never calls the Envato API directly and never asks the
+          buyer for a personal API token; the server holds the marketplace
+          credentials and performs that check on our behalf.
+        </p>
+        <p>
+          Every verification is a single GET to the URL in
+          <code>LICENSE_SERVER_URL</code> (<code>.env</code>):
+        </p>
+        <pre>
+GET {LICENSE_SERVER_URL}?purchaseCode=YOUR_CODE&amp;domain=your-domain.com&amp;license_type=
+</pre
+        >
+        <table>
+          <tr>
+            <th>Parameter</th>
+            <th>Value</th>
+          </tr>
+          <tr>
+            <td><code>purchaseCode</code></td>
+            <td>
+              The code entered in the panel (or the stored code when
+              re-checking).
+            </td>
+          </tr>
+          <tr>
+            <td><code>domain</code></td>
+            <td>
+              The installation host, taken from the incoming request. One code
+              activates one installation.
+            </td>
+          </tr>
+          <tr>
+            <td><code>license_type</code></td>
+            <td>tells the server which issuer record to check.</td>
+          </tr>
+        </table>
+        <div class="alert alert-info">
+          The code's format is validated locally before any request is made, and
+          the declared code source must match the format.
+        </div>
+        <p>A successful verification looks like this:</p>
+        <pre>
+{
+  "status": "success",
+  "data": {
+    "buyer": "…",
+    "item_name": "…",
+    "licenseType": "Regular",
+    "sold_at": "…",
+    "supported_until": "…",
+    "domainKey": "…",
+    "db_token": "…"
+  }
+}
+</pre
+        >
+        <p>
+          The backend stores the record encrypted in
+          <code>storage/app/purchase.json</code> (buyer, item, license type,
+          dates, domain key, database token and <code>verified_at</code>). The
+          database token is preserved when a code is re-verified. The issuer is
+          re-checked at most every 48 hours; that cached result drives the
+          <code>purchase.valid</code> gate on the admin panel.
+        </p>
+
+        <h3>When LICENSE_SERVER_URL is not configured</h3>
+        <div class="alert alert-warning">
+          Leave <code>LICENSE_SERVER_URL</code> empty and
+          <strong>no purchase code can be activated</strong> because every code
+          is verified by that server. The panel shows “The license server is not
+          configured. Set LICENSE_SERVER_URL in .env.”
+        </div>
+        <ul>
+          <li>
+            Set the variable in <code>.env</code> to
+            <code>https://store.abbble.co.za/index.php</code> and clear the
+            config cache (<code
+              >php artisan optimize:clear &amp;&amp; php artisan optimize</code
+            >) before trying again.
+          </li>
+          <li>
+            Re-validation reports <code>unknown</code> (not
+            <code>invalid</code>) when the server is missing or unreachable, so
+            the admin panel <strong>fails open</strong>: you can still sign in
+            and fix the configuration or enter a code.
+          </li>
+          <li>
+            A lapsed support window is not a rejection — the code stays valid;
+            only access to new updates/support is time-limited by the issuer.
+          </li>
+          <li>
+            The public landing site and the mobile API keep working while the
+            panel is unverified. Only the licensed extras stay locked.
+          </li>
+          <li>
+            Installation is unaffected: the wizard remains fully local and
+            imports <code>database/backup/database.sql</code> without contacting
+            a license server.
+          </li>
+        </ul>
+
+        <h3>What a verified license unlocks</h3>
+        <ul>
+          <li>
+            1-click software &amp; security updates from the license server.
+          </li>
+          <li>The sample profiles / demo-data importer.</li>
+          <li>Exclusive premium landing themes.</li>
+          <li>Direct author support and the ticket system.</li>
+        </ul>
+        <p>
+          Automatic updates, demo data and themes are downloaded from the same
+          <code>LICENSE_SERVER_URL</code> using <code>&amp;is_update=</code>,
+          <code>&amp;is_demo_data=</code> and <code>&amp;is_presets=</code>. The
+          exact response formats are listed in <code>LICENSE_RESPONSES.md</code>
+          in the backend root. Applied versions and downloads are tracked in the
+          <code>system_versions</code> and
+          <code>license_downloads</code> tables.
+        </p>
+
+        <h3>Premium add-ons in <code>premium-addons/</code></h3>
+        <p>
+          Two optional paid feature packs ship as self-contained folders. Each
+          has an <code>addon.json</code> manifest, its own service provider,
+          routes/controllers, views and a migration folder; enabling one flips
+          its <code>plugins</code> row on
+          <strong>Admin → Premium add-ons</strong>.
+        </p>
+        <table>
+          <tr>
+            <th>Add-on</th>
+            <th>What it adds</th>
+            <th>Admin link</th>
+            <th>Tables (in the add-on's own folder)</th>
+          </tr>
+          <tr>
+            <td><strong>Hot Takes</strong> <code>hot-takes</code></td>
+            <td>
+              Debate game: two people answer the same prompts, get matched and
+              argue live. Includes prompt management, a queue, matchmaking and
+              result screens.
+            </td>
+            <td>Prompts &amp; sessions</td>
+            <td>
+              <code>hot_takes_prompts</code>, <code>hot_takes_queue</code>,
+              <code>hot_takes_matches</code>,
+              <code>hot_takes_user_answers</code>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Pop the Balloon</strong> <code>pop-balloon</code></td>
+            <td>
+              Live group game: a picker pops balloons to eliminate suitors until
+              one is left. Rooms, rounds, gifts, camera stage and finale
+              screens.
+            </td>
+            <td>Rooms &amp; rounds</td>
+            <td>
+              <code>pop_balloon_rooms</code>, <code>pop_balloon_events</code>
+            </td>
+          </tr>
+        </table>
+        <ul>
+          <li>
+            Install by dropping the folder into <code>premium-addons/</code> —
+            no <code>composer dump-autoload</code>, route edit or config edit is
+            needed. Remove it by deleting the folder.
+          </li>
+          <li>
+            Each pack's migrations are loaded only while the add-on is active,
+            so a build without the folder ships no tables for it. Disabled
+            add-ons expose no routes, Livewire components, commands or views.
+          </li>
+          <li>
+            For an incident or a deployment that must not ship them, set
+            <code>PREMIUM_ADDONS_DISABLED=hot-takes,pop-balloon</code> in
+            <code>.env</code> to override the panel switches.
+          </li>
+        </ul>
+        <div class="alert alert-info">
+          The OpenRouter AI provider, its settings page and core schema
+          migrations are part of the standard distribution — they are
+          <strong>not</strong> add-ons, so a build with no premium folders still
+          has working AI features.
         </div>
 
         <h2 id="flutter-local-dev">Local Flutter Development</h2>
@@ -2529,10 +2733,12 @@ flutterfire configure    <span class="comment"># regenerates GoogleService-Info.
           <li>
             Enable the capabilities the app needs under
             <strong>Signing &amp; Capabilities → +</strong>: e.g.
-            <strong>Sign in with Apple</strong>,
-            <strong>Push Notifications</strong>, and
-            <strong>Associated Domains</strong> with
-            <code>applinks:yourdomain.com</code> for deep links.
+            <strong>Sign in with Apple</strong> and
+            <strong>Push Notifications</strong>, plus
+            <strong>Associated Domains</strong> — its
+            <code>applinks:yourdomain.com</code> value lives in
+            <code>ios/Runner/Runner.entitlements</code> and must match your web
+            host (see Deep Links).
           </li>
         </ol>
 
@@ -3718,7 +3924,11 @@ flutter build ipa --build-name=1.0.0 --build-number=2
             Google Sign-In
             <span class="badge badge-configured">Configured</span>
           </h3>
-          <p class="desc">OAuth social login via Google accounts.</p>
+          <p class="desc">
+            Sign in with a Google account. The app gets a Google ID token and
+            sends it to the backend, which verifies it with Google before
+            signing the user in.
+          </p>
           <span class="get-link"
             >&#8594;
             <a
@@ -3727,6 +3937,64 @@ flutter build ipa --build-name=1.0.0 --build-number=2
               >Google Cloud Credentials</a
             ></span
           >
+
+          <h4>Set your own values</h4>
+          <div class="alert alert-warning">
+            <strong>Use your own Google Cloud project:</strong> configure the
+            OAuth consent screen and create OAuth client credentials for this
+            app. The Client ID is public and must be identical in the app config
+            and in the backend; the Client Secret stays on the server and must
+            never be shipped in the app.
+          </div>
+          <table>
+            <tr>
+              <th>Where</th>
+              <th>Value</th>
+              <th>Current default</th>
+            </tr>
+            <tr>
+              <td>Backend <code>.env</code> (keys listed in <code>.env.example</code>)</td>
+              <td>
+                <code>GOOGLE_CLIENT_ID</code> — your public OAuth Client ID.
+                The app initialises Google Sign-In with it and the backend
+                checks that tokens were issued for it.<br />
+                <code>GOOGLE_CLIENT_SECRET</code> — server-side credential,
+                never exposed to the app. The mobile flow verifies the ID token
+                directly, so it does not need the secret; keep it in
+                <code>.env</code> for any server-side OAuth flows.
+              </td>
+              <td><code>(empty in .env.example)</code></td>
+            </tr>
+          </table>
+          <div class="alert alert-info">
+            <strong>After editing <code>.env</code>:</strong> run
+            <code>php artisan config:clear</code> so the backend picks up the new
+            values. If <code>GOOGLE_CLIENT_ID</code> is left empty the backend
+            skips the audience check — always set it.
+          </div>
+
+          <h4>How sign-in works</h4>
+          <ol>
+            <li>
+              <code>lib/views/common/google_login.dart</code> initialises
+              <code>GoogleSignIn.instance</code> with the <code>clientId</code>
+              from <code>plugins.google</code>, then shows the account picker
+              (or the web button on web).
+            </li>
+            <li>
+              The chosen account's ID token is posted to
+              <code>POST /api/V1/googleconnect</code>.
+            </li>
+            <li>
+              <code>GoogleConnectController::verifyGoogleToken()</code> calls
+              Google's <code>oauth2.googleapis.com/tokeninfo</code>, requires a
+              <code>sub</code> and <code>email</code>, and confirms the token's
+              <code>aud</code> matches <code>GOOGLE_CLIENT_ID</code> before the
+              backend finds or creates the user.
+            </li>
+          </ol>
+
+          <h4>Config panel</h4>
           <p>Config section: <code>plugins.google</code></p>
           <table>
             <tr>
@@ -3740,28 +4008,108 @@ flutter build ipa --build-name=1.0.0 --build-number=2
               <td><span class="badge badge-req">Yes</span></td>
             </tr>
             <tr>
-              <td>Key (Client ID)</td>
-              <td class="config-key">key</td>
-              <td><span class="badge badge-req">Yes</span></td>
-            </tr>
-            <tr>
-              <td>Secret</td>
-              <td class="config-key">secret</td>
+              <td>
+                Client ID (public value, read from
+                <code>GOOGLE_CLIENT_ID</code> in the backend)
+              </td>
+              <td class="config-key">id</td>
               <td><span class="badge badge-req">Yes</span></td>
             </tr>
           </table>
+          <p class="desc">
+            The Flutter model maps this <code>id</code> to
+            <code>Google.clientId</code>. There is no <code>secret</code> or
+            <code>key</code> key here — those values are not sent to the app.
+            The <code>enabled</code> flag comes from
+            <code>enable_google_connect</code> in the backend settings.
+          </p>
 
           <h3>
             Facebook Sign-In
             <span class="badge badge-configured">Configured</span>
           </h3>
-          <p class="desc">OAuth social login via Facebook accounts.</p>
+          <p class="desc">
+            Sign in with a Facebook account. The app obtains a Facebook access
+            token with the Facebook SDK and sends it to the backend, which
+            verifies it with Facebook before signing the user in.
+          </p>
           <span class="get-link"
             >&#8594;
             <a href="https://developers.facebook.com/apps" target="_blank"
               >Facebook Developers</a
             ></span
           >
+
+          <h4>Set your own values</h4>
+          <div class="alert alert-warning">
+            <strong>Use your own Facebook app:</strong> create an app at
+            Facebook Developers, add the Android platform for package
+            <code>com.lamat.app</code>, then replace the placeholder values
+            below everywhere they appear. The App ID must be identical in the
+            Android resources and in the backend. The App Secret stays on the
+            server and must never be shipped in the app.
+          </div>
+          <table>
+            <tr>
+              <th>Where</th>
+              <th>Value</th>
+              <th>Current default</th>
+            </tr>
+            <tr>
+              <td>
+                <code>android/app/src/main/res/values/strings.xml</code>
+              </td>
+              <td>
+                <code>facebook_app_id</code> — your Facebook App ID.<br />
+                <code>fb_login_protocol_scheme</code> — <code>fb</code> followed
+                by that same App ID.<br />
+                <code>facebook_client_token</code> — the Client Token from your
+                Facebook app's settings.
+              </td>
+              <td>
+                <code>1014199069191906</code><br />
+                <code>fb1014199069191906</code><br />
+                <code>b985c57b1674ad4a2425743a6b1e5891</code>
+              </td>
+            </tr>
+            <tr>
+              <td>Backend <code>.env</code> (keys listed in <code>.env.example</code>)</td>
+              <td>
+                <code>FACEBOOK_APP_ID</code> — the same App ID as above.<br />
+                <code>FACEBOOK_APP_SECRET</code> — the app secret, used only on
+                the server to verify tokens.
+              </td>
+              <td><code>(empty in .env.example)</code></td>
+            </tr>
+          </table>
+          <div class="alert alert-info">
+            <strong>After editing <code>.env</code>:</strong> run
+            <code>php artisan config:clear</code> so the backend picks up the new
+            values. If <code>FACEBOOK_APP_ID</code> is left empty the backend
+            skips the check that the token was issued for your app — always set
+            both values.
+          </div>
+
+          <h4>How sign-in works</h4>
+          <ol>
+            <li>
+              The app calls <code>FacebookAuth.instance.login()</code> and posts
+              the access token to <code>POST /api/V1/facebookconnect</code>.
+            </li>
+            <li>
+              <code>FacebookConnectController::verifyFacebookToken()</code>
+              checks it against Graph API <code>/debug_token</code> using
+              <code>FACEBOOK_APP_ID|FACEBOOK_APP_SECRET</code>, then reads the
+              profile from <code>/me</code>. The secret never leaves the server.
+            </li>
+            <li>
+              The backend finds or creates the user and returns a LAMAT auth
+              token. On web/desktop the JavaScript SDK is initialised with the
+              public App ID from <code>plugins.facebook.id</code>.
+            </li>
+          </ol>
+
+          <h4>Config panel</h4>
           <p>Config section: <code>plugins.facebook</code></p>
           <table>
             <tr>
@@ -3775,21 +4123,28 @@ flutter build ipa --build-name=1.0.0 --build-number=2
               <td><span class="badge badge-req">Yes</span></td>
             </tr>
             <tr>
-              <td>App ID</td>
+              <td>
+                App ID (public value, read from
+                <code>FACEBOOK_APP_ID</code> in the backend)
+              </td>
               <td class="config-key">id</td>
               <td><span class="badge badge-req">Yes</span></td>
             </tr>
-            <tr>
-              <td>Secret</td>
-              <td class="config-key">secret</td>
-              <td><span class="badge badge-req">Yes</span></td>
-            </tr>
           </table>
+          <p class="desc">
+            There is no <code>secret</code> key here: the App Secret is never
+            exposed to the app. The <code>enabled</code> flag comes from
+            <code>enable_facebook_connect</code> in the backend settings.
+          </p>
 
           <h3>
             Apple Sign-In <span class="badge badge-configured">Configured</span>
           </h3>
-          <p class="desc">Sign in with Apple for iOS users.</p>
+          <p class="desc">
+            Sign in with Apple on iOS, Android and web. iOS uses Apple's native
+            credential; Android and web use a Services ID OAuth flow that goes
+            through the backend's <code>/apple/callback</code> route.
+          </p>
           <span class="get-link"
             >&#8594;
             <a
@@ -3798,26 +4153,123 @@ flutter build ipa --build-name=1.0.0 --build-number=2
               >Apple Developer Portal</a
             ></span
           >
+
+          <h4>Set your own values</h4>
+          <div class="alert alert-warning">
+            <strong>Use your own Apple credentials:</strong> enable the
+            <em>Sign in with Apple</em> capability on your app ID
+            (<code>com.lamat.app</code>), create a Services ID for the Android /
+            web flow with your own Return URL, and create a Sign in with Apple
+            key. The identifiers, key and URLs below must belong to your Apple
+            account — the shipped values are placeholders.
+          </div>
           <table>
             <tr>
-              <th>Step</th>
-              <th>Details</th>
+              <th>Where</th>
+              <th>Value</th>
+              <th>Current default</th>
             </tr>
             <tr>
-              <td>Xcode Capability</td>
+              <td>Xcode</td>
               <td>
-                Target → Signing &amp; Capabilities → "+" → "Sign in with Apple"
+                Target → Signing &amp; Capabilities → "+" →
+                <strong>Sign in with Apple</strong> on your app ID.
+              </td>
+              <td><code>(required)</code></td>
+            </tr>
+            <tr>
+              <td>Backend <code>.env</code> (keys listed in <code>.env.example</code>)</td>
+              <td>
+                <code>APPLE_TEAM_ID</code> — your Apple Developer Team ID.<br />
+                <code>APPLE_BUNDLE_ID</code> — your iOS bundle ID; must match the
+                app.<br />
+                <code>APPLE_SERVICE_ID</code> — the Services ID used as the
+                client ID for Android / web.<br />
+                <code>APPLE_KEY_ID</code> and <code>APPLE_PRIVATE_KEY</code> (the
+                <code>.p8</code> contents), or <code>APPLE_PRIVATE_KEY_PATH</code>
+                — used to sign the ES256 client secret for the code exchange.<br />
+                <code>APPLE_REDIRECT_URI</code> — the
+                <code>/apple/callback</code> URL registered as a Return URL on
+                the Service ID.<br />
+                <code>APPLE_REDIRECT_URL</code> — where browser users land after
+                the callback; must be your own site (empty = site root).
+              </td>
+              <td><code>(see .env.example)</code></td>
+            </tr>
+            <tr>
+              <td><code>lib/constants.dart</code></td>
+              <td>
+                <code>appleEnabled</code>, <code>appleServiceId</code>,
+                <code>appleRedirectUri</code> and
+                <code>appleWebRedirectUri</code> are the in-app defaults. They
+                are replaced at runtime by the values served from the backend
+                config, so keep both sets in sync.
+              </td>
+              <td>
+                <code>true</code> · <code>com.lamat.service</code><br />
+                <code>$homeUrl/apple/callback</code> · <code>$webAppUrl/</code>
               </td>
             </tr>
+          </table>
+          <div class="alert alert-info">
+            <strong>After editing <code>.env</code>:</strong> run
+            <code>php artisan config:clear</code> so the backend picks up the new
+            values. Leave the private key empty <em>and</em> set
+            <code>APPLE_PRIVATE_KEY_PATH</code> if you prefer storing the
+            <code>.p8</code> file on the server.
+          </div>
+
+          <h4>How sign-in works</h4>
+          <ol>
+            <li>
+              <code>signInWithApple()</code> in
+              <code>lib/providers/auth_providers.dart</code> reads the Service
+              ID and redirect URI from <code>plugins.apple</code>, creates a
+              fresh nonce and requests the email and full-name scopes.
+            </li>
+            <li>
+              It posts the identity token, authorization code, platform and —
+              for Android / web — the nonce to
+              <code>POST /api/V1/appleconnect</code>.
+            </li>
+            <li>
+              <code>AppleConnectController</code> consumes the single-use nonce,
+              exchanges the authorization code when present (signed with your
+              Key ID and <code>.p8</code> key) and verifies the Apple-signed
+              identity token's issuer, expiry, audience (bundle ID or Service
+              ID) and nonce before signing the user in.
+            </li>
+          </ol>
+
+          <h4>Config panel</h4>
+          <p>Config section: <code>plugins.apple</code></p>
+          <table>
             <tr>
-              <td>Service ID</td>
-              <td>Create in Apple Developer → Identifiers → Services IDs</td>
+              <th>Field</th>
+              <th>Key</th>
+              <th>Required</th>
             </tr>
             <tr>
-              <td>Domain/Return URL</td>
-              <td>Configure in Apple Developer for the Service ID</td>
+              <td>Enabled</td>
+              <td class="config-key">enabled</td>
+              <td><span class="badge badge-req">Yes</span></td>
+            </tr>
+            <tr>
+              <td>Client ID (Apple Services ID for Android / web)</td>
+              <td class="config-key">client_id</td>
+              <td><span class="badge badge-req">Yes</span></td>
+            </tr>
+            <tr>
+              <td>Return URL (<code>/apple/callback</code>)</td>
+              <td class="config-key">redirect_uri</td>
+              <td><span class="badge badge-req">Yes</span></td>
             </tr>
           </table>
+          <p class="desc">
+            The Flutter model maps these to <code>clientId</code> and
+            <code>redirectUri</code>. No private key is sent to the app — all
+            signing and verification happens on the server.
+          </p>
 
           <h3>Sentry <span class="badge badge-configured">Configured</span></h3>
           <p class="desc">
@@ -4207,28 +4659,181 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             Deep Links <span class="badge badge-configured">Configured</span>
           </h3>
           <p class="desc">
-            Universal links (iOS) and app links (Android) for deep navigation.
+            A deep link opens a specific screen in the app from a web address.
+            This project uses a custom URI scheme (for example
+            <code>lamat://...</code>) together with a web host: the backend
+            serves a small landing page that hands the link to the app and falls
+            back to the browser when the app is not installed. No
+            <code>/.well-known/</code> association files are used by this
+            setup.
           </p>
+          <div class="alert alert-warning">
+            <strong>Set your own values:</strong> the defaults below
+            (<code>lamat</code>, <code>open</code> and
+            <code>lamat.abbble.co.za</code>) are placeholders. Replace them with
+            your own scheme and host in <em>every</em> file listed below and keep
+            them identical — a mismatch makes links open in the browser instead
+            of the app.
+          </div>
+
+          <h4>How a link reaches the app</h4>
+          <ol>
+            <li>
+              Share a web URL such as
+              <code>https://your-domain.com/profile/123</code>. The catch-all
+              route in the backend sends it to
+              <code>DeepLinkController::redirect()</code>.
+            </li>
+            <li>
+              <code>app/Http/Controllers/DeepLinkController.php</code> checks
+              the first path segment against <code>$validPaths</code>, then
+              renders <code>deep-link.blade.php</code> with an "Open App" button
+              (custom scheme) and a "Continue in browser" fallback.
+            </li>
+            <li>
+              <code>parseDeepLink()</code> in
+              <code>lib/models/deep_link.dart</code> accepts only trusted
+              schemes and hosts, turns the first segment into a
+              <code>DeepLinkType</code>, and passes the next one or two segments
+              as <code>id</code> / <code>secondaryId</code>. Links needing a
+              signed-in user (<code>chat</code>, <code>match</code>,
+              <code>verification</code>, <code>promotion</code>) are marked
+              <code>requiresAuth</code>.
+            </li>
+          </ol>
+
+          <h4>Configure your scheme and host</h4>
           <table>
             <tr>
-              <th>Platform</th>
-              <th>Requirement</th>
+              <th>File</th>
+              <th>Change</th>
+              <th>Current default</th>
             </tr>
             <tr>
-              <td>Android</td>
+              <td><code>lib/constants.dart</code></td>
               <td>
-                <code>assetlinks.json</code> served at
-                <code>/.well-known/assetlinks.json</code>
+                <code>AppConstants.uriScheme</code> is the custom scheme;
+                <code>AppConstants.homeUrl</code> supplies the trusted web host.
+              </td>
+              <td>
+                <code>lamat</code><br />
+                <code>https://lamatt.abbble.co.za</code>
               </td>
             </tr>
             <tr>
-              <td>iOS</td>
+              <td><code>lib/models/deep_link.dart</code></td>
               <td>
-                <code>apple-app-site-association</code> served at
-                <code>/.well-known/apple-app-site-association</code>
+                In <code>parseDeepLink()</code>, update the trusted web hosts and
+                the custom scheme's host. Any other scheme or host is rejected.
               </td>
+              <td>
+                <code>lamatt.abbble.co.za</code>,
+                <code>lamat.abbble.co.za</code><br />
+                <code>open</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>android/app/src/main/AndroidManifest.xml</code>
+              </td>
+              <td>
+                The two <code>&lt;data&gt;</code> lines in the
+                <code>VIEW</code> intent filter register the web host and the
+                custom scheme / host with Android.
+              </td>
+              <td>
+                <code>https://lamat.abbble.co.za</code><br />
+                <code>lamat://open</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>ios/Runner/Runner.entitlements</code></td>
+              <td>
+                The <code>com.apple.developer.associated-domains</code> entry
+                declares <code>applinks:&lt;your-host&gt;</code>. Point it at the
+                same web host configured above, and keep the capability enabled
+                in Xcode.
+              </td>
+              <td><code>applinks:lamat.abbble.co.za</code></td>
+            </tr>
+            <tr>
+              <td>
+                <code>app/Http/Controllers/DeepLinkController.php</code>
+              </td>
+              <td>
+                <code>redirect()</code> builds the "Open App" URL from the
+                incoming request host (dots and dashes removed). Confirm the
+                resulting scheme matches the one registered in the app.
+              </td>
+              <td><code>lamatabbblecoza://...</code></td>
             </tr>
           </table>
+
+          <h4>Supported links</h4>
+          <table>
+            <tr>
+              <th>Path</th>
+              <th>Opens</th>
+              <th>Login required</th>
+            </tr>
+            <tr>
+              <td>
+                <code>post/&lt;id&gt;</code>, <code>teel/&lt;id&gt;</code>,
+                <code>reel/&lt;id&gt;</code>, <code>video/&lt;id&gt;</code>
+              </td>
+              <td>Post / reel (<code>post</code>, <code>teel</code>)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>
+                <code>profile/&lt;id&gt;</code>, <code>user/&lt;id&gt;</code>
+              </td>
+              <td>Profile (<code>profile</code>)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>
+                <code>chat/&lt;id&gt;</code>, <code>message/&lt;id&gt;</code>
+              </td>
+              <td>Chat (<code>chat</code>)</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td><code>match/&lt;id&gt;</code></td>
+              <td>Match (<code>match</code>)</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td><code>feed/&lt;id&gt;</code></td>
+              <td>Feed (<code>feed</code>)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><code>event/&lt;id&gt;</code></td>
+              <td>Event (<code>event</code>)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><code>verify</code>, <code>verification</code></td>
+              <td>Verification (<code>verification</code>)</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>
+                <code>promo/&lt;id&gt;</code>,
+                <code>promotion/&lt;id&gt;</code>
+              </td>
+              <td>Promotion (<code>promotion</code>)</td>
+              <td>Yes</td>
+            </tr>
+          </table>
+          <p class="desc">
+            Both forms work — <code>https://your-domain.com/post/42</code> and
+            <code>lamat://open/post/42</code>. The
+            <code>DeepLink.appSchemeUrl</code> getter builds the canonical
+            in-app form for each type. Unrecognised paths become
+            <code>DeepLinkType.unknown</code>.
+          </p>
 
           <h3>Instagram <span class="badge badge-api">API Key Needed</span></h3>
           <p class="desc">
@@ -4380,8 +4985,8 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             <span class="badge badge-opt">Optional</span>
           </h3>
           <p class="desc">
-            Audio fingerprint recognition: checks Studio uploads for
-            copyrighted music before they are rendered.
+            Audio fingerprint recognition: checks Studio uploads for copyrighted
+            music before they are rendered.
           </p>
           <span class="get-link"
             >&#8594;
@@ -4512,7 +5117,9 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             <tr>
               <td class="config-key">R2_ENDPOINT</td>
               <td></td>
-              <td><code>https://&lt;account-id&gt;.r2.cloudflarestorage.com</code></td>
+              <td>
+                <code>https://&lt;account-id&gt;.r2.cloudflarestorage.com</code>
+              </td>
             </tr>
             <tr>
               <td class="config-key">R2_REGION</td>
@@ -4538,9 +5145,7 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             <code>composer require league/flysystem-aws-s3-v3</code>.
           </p>
 
-          <h3>
-            Jamendo <span class="badge badge-opt">Optional</span>
-          </h3>
+          <h3>Jamendo <span class="badge badge-opt">Optional</span></h3>
           <p class="desc">
             Creative Commons music catalogue behind the Studio audio library.
           </p>
@@ -4581,9 +5186,7 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             </tr>
           </table>
 
-          <h3>
-            Freesound <span class="badge badge-opt">Optional</span>
-          </h3>
+          <h3>Freesound <span class="badge badge-opt">Optional</span></h3>
           <p class="desc">
             Creative Commons sound effects for the audio library.
           </p>
@@ -4624,16 +5227,13 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             </tr>
           </table>
 
-          <h3>
-            Feed.fm <span class="badge badge-opt">Optional</span>
-          </h3>
+          <h3>Feed.fm <span class="badge badge-opt">Optional</span></h3>
           <p class="desc">
             Licensed music, streamed only — stations play in the app but tracks
             are never exported into rendered videos.
           </p>
           <span class="get-link"
-            >&#8594;
-            <a href="https://feed.fm" target="_blank">Feed.fm</a></span
+            >&#8594; <a href="https://feed.fm" target="_blank">Feed.fm</a></span
           >
           <table>
             <tr>
@@ -4682,9 +5282,7 @@ GEOAPIFY_API_KEY=your_geoapify_key</pre>
             </tr>
           </table>
 
-          <h3>
-            Creatomate <span class="badge badge-opt">Optional</span>
-          </h3>
+          <h3>Creatomate <span class="badge badge-opt">Optional</span></h3>
           <p class="desc">
             Hosted video rendering fallback for the Studio editor, used
             automatically when FFmpeg is not available (or when you pin it with
@@ -5151,12 +5749,19 @@ POST   /api/V1/upload/image        <span class="comment"># Image upload</span>
           <tr>
             <td>Deep links not opening the app</td>
             <td>
-              Verify <code>/.well-known/assetlinks.json</code> (Android) and
-              <code>/.well-known/apple-app-site-association</code> (iOS) are
-              accessible via browser. Confirm the SHA-256 fingerprint in
-              assetlinks.json matches your signing certificate. For iOS, ensure
-              the app's Associated Domains entitlement includes
-              <code>applinks:yourdomain.com</code>.
+              Make sure the scheme and host match in every place listed under
+              Deep Links: <code>AppConstants.uriScheme</code> /
+              <code>homeUrl</code>, <code>parseDeepLink()</code>, the
+              <code>&lt;data&gt;</code> entries in
+              <code>android/app/src/main/AndroidManifest.xml</code>, the
+              <code>applinks:</code> entry in
+              <code>ios/Runner/Runner.entitlements</code>, and the scheme built
+              by <code>DeepLinkController::redirect()</code>. Test
+              the custom scheme directly, e.g.
+              <code>adb shell am start -a android.intent.action.VIEW -d "lamat://open/profile/123"</code>
+              (substitute your own scheme). Web links must use a host the app
+              trusts — other schemes and hosts are ignored by design. There are
+              no <code>/.well-known/</code> files to check.
             </td>
           </tr>
           <tr>
